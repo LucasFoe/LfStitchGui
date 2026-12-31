@@ -302,6 +302,8 @@ async function init() {
     ? info.exePath
     : `Missing stitch.exe (${info.exePath})`;
   $('cmd-text').textContent = `${info.exePath}  (cwd: ${info.baseDir})`;
+  $('about-exe-path').innerHTML = `<strong>stitch.exe:</strong> <code>${info.exePath}</code> (${info.exeFound ? 'found' : 'missing'})`;
+  $('about-ini-path').innerHTML = `<strong>stitch.ini:</strong> <code>${info.iniPath}</code>`;
 
   try {
     const opts = await LoadOptions();
@@ -347,6 +349,25 @@ async function init() {
 
   // Theme
   $('theme-select').addEventListener('change', (e) => applyTheme(e.target.value));
+
+  // Help & About modals
+  const helpModal = $('help-modal');
+  const aboutModal = $('about-modal');
+  $('btn-help').addEventListener('click', () => { helpModal.hidden = false; });
+  $('btn-close-help').addEventListener('click', () => { helpModal.hidden = true; });
+  $('btn-about').addEventListener('click', () => { aboutModal.hidden = false; });
+  $('btn-close-about').addEventListener('click', () => { aboutModal.hidden = true; });
+  [helpModal, aboutModal].forEach((m) => {
+    m.addEventListener('click', (e) => {
+      if (e.target === m) m.hidden = true;
+    });
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      helpModal.hidden = true;
+      aboutModal.hidden = true;
+    }
+  });
 
   // Buttons
   $('btn-browse-input').addEventListener('click', async () => {

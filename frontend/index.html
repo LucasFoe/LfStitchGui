@@ -78,6 +78,8 @@
             <option value="light">Light</option>
           </select>
         </div>
+        <button class="btn btn-small" id="btn-help">Help</button>
+        <button class="btn btn-small" id="btn-about">About</button>
         <span class="status-pill" id="status-pill">Ready</span>
         <button class="btn" id="btn-stop" disabled>Stop</button>
         <button class="btn btn-primary" id="btn-run">Run Stitch</button>
@@ -258,6 +260,72 @@
       <div class="drop-overlay-card">
         <strong>Drop folder or image</strong>
         <span>Sets the input directory</span>
+      </div>
+    </div>
+
+    <!-- Help modal -->
+    <div class="modal" id="help-modal" hidden>
+      <div class="modal-card help-modal-card">
+        <div class="help-header">
+          <h3>Help — LfStitch GUI</h3>
+          <button class="btn btn-small" id="btn-close-help">Close</button>
+        </div>
+        <div class="help-body">
+          <section>
+            <h4>Quick Start</h4>
+            <ol>
+              <li>Select an <strong>Input directory</strong> (or drag &amp; drop a folder/image onto the window).</li>
+              <li>Choose an <strong>Output directory</strong> and <strong>Base name</strong>.</li>
+              <li>Adjust stitching and correction options, then click <strong>Run Stitch</strong>.</li>
+              <li>Use the tabs above the preview to compare input frames and generated outputs.</li>
+            </ol>
+          </section>
+          <section>
+            <h4>Reference Frames (<code>w*</code>)</h4>
+            <ul>
+              <li>Files named <code>w1.tif</code>, <code>w2.tif</code>, … are detected automatically as background reference frames (marked with a <strong>REF</strong> badge).</li>
+              <li>When 2 or more reference frames are present, background correction is applied and <code>correct_gradient</code> is skipped.</li>
+            </ul>
+          </section>
+          <section>
+            <h4>Viewer Controls</h4>
+            <ul>
+              <li><strong>Mouse wheel</strong>: zoom in / out.</li>
+              <li><strong>Drag</strong>: pan the image.</li>
+              <li><strong>Double-click</strong> or <strong>Fit</strong>: fit image to window.</li>
+              <li><strong>Alt + Drag</strong>: drag the current image file out to Explorer or another app.</li>
+              <li><strong>Copy</strong>: copy the current image file to the clipboard.</li>
+            </ul>
+          </section>
+          <section>
+            <h4>Configuration</h4>
+            <ul>
+              <li>Running stitch automatically writes <code>stitch.ini</code> next to <code>stitch.exe</code> and runs it with that folder as its working directory.</li>
+              <li>Use <strong>Load INI…</strong> and <strong>Save INI</strong> to manage presets manually.</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- About modal -->
+    <div class="modal" id="about-modal" hidden>
+      <div class="modal-card">
+        <div class="help-header">
+          <h3>About LfStitch GUI</h3>
+          <button class="btn btn-small" id="btn-close-about">Close</button>
+        </div>
+        <div class="help-body">
+          <p><strong>LfStitch GUI</strong> is a Go + Wails v2 desktop frontend for <strong>LfStitch</strong> (<code>stitch.exe</code>).</p>
+          <ul>
+            <li><strong>Author:</strong> Lucas Foerderer</li>
+            <li><strong>License:</strong> MIT</li>
+            <li><strong>GUI repo:</strong> <code>github.com/LucasFoe/LfStitchGui</code></li>
+            <li><strong>Engine repo:</strong> <code>github.com/LucasFoe/LfStitch</code></li>
+            <li id="about-exe-path"></li>
+            <li id="about-ini-path"></li>
+          </ul>
+        </div>
       </div>
     </div>
   </div>
