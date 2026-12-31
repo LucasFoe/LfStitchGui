@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LfStitch GUI</title>
+  <link rel="stylesheet" href="/src/style.css" />
+  <style>
+    .ref-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 0 4px;
+      border-radius: 3px;
+      font-size: 9px;
+      font-weight: 700;
+      background: rgba(34, 197, 94, 0.2);
+      color: var(--ok);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+    .ref-note {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--ok);
+    }
+    select.ctrl-select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--text);
+      padding: 5px 8px;
+      font-size: 12px;
+      font-family: var(--mono);
+      outline: none;
+    }
+    select.ctrl-select:focus {
+      border-color: var(--accent);
+    }
+    .checkbox-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .viewer-info {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-right: 6px;
+    }
+    .output-tabs {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      max-width: 60%;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div>
+          <h1>LfStitch GUI</h1>
+          <span class="version-badge" id="exe-status">Checking stitch.exe…</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="theme-picker">
+          <select id="theme-select" title="Theme">
+            <option value="system">System</option>
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+          </select>
+        </div>
+        <span class="status-pill" id="status-pill">Ready</span>
+        <button class="btn" id="btn-stop" disabled>Stop</button>
+        <button class="btn btn-primary" id="btn-run">Run Stitch</button>
+      </div>
+    </header>
+
+    <!-- Workspace -->
+    <div class="workspace">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <!-- Directories -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Directories &amp; Output</h2>
+            <button class="btn-link" id="btn-refresh-files">Refresh</button>
+          </div>
+
+          <label class="field-label" for="input-dir">Input directory</label>
+          <div class="input-row">
+            <input type="text" id="input-dir" placeholder="img" />
+            <button class="btn btn-small" id="btn-browse-input">…</button>
+            <button class="btn btn-small" id="btn-open-input" title="Open in Explorer">Open</button>
+          </div>
+
+          <div class="row-actions">
+            <span class="muted" id="input-summary">0 images</span>
+          </div>
+          <ul class="file-list" id="file-list">
+            <li class="file-empty">No folder selected</li>
+          </ul>
+          <div class="ref-note" id="ref-note" hidden></div>
+
+          <div class="mt-6">
+            <label class="field-label" for="output-dir">Output directory</label>
+            <div class="input-row">
+              <input type="text" id="output-dir" placeholder="result" />
+              <button class="btn btn-small" id="btn-browse-output">…</button>
+              <button class="btn btn-small" id="btn-open-output" title="Open in Explorer">Open</button>
+            </div>
+          </div>
+
+          <div class="mt-6">
+            <label class="field-label" for="output-name">Base name</label>
+            <input type="text" id="output-name" placeholder="output" />
+          </div>
+        </section>
+
+        <!-- Stitching Parameters -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Stitching Parameters</h2>
+          </div>
+          <div class="field">
+            <label for="detector">Detector</label>
+            <select class="ctrl-select" id="detector">
+              <option value="sift">sift</option>
+              <option value="orb">orb</option>
+              <option value="akaze">akaze</option>
+            </select>
+          </div>
+          <div class="grid-2 mt-6">
+            <div class="field">
+              <label for="confidence">Confidence</label>
+              <input type="number" id="confidence" min="0.01" max="2" step="0.05" value="0.5" />
+            </div>
+            <div class="field">
+              <label for="megapix">Final MP (0 = max)</label>
+              <input type="number" id="megapix" min="0" max="200" step="1" value="5" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Border & Illumination -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Border &amp; Illumination</h2>
+          </div>
+          <div class="checkbox-stack">
+            <label class="checkbox-label">
+              <input type="checkbox" id="fixborder" checked />
+              <span>Fill unmapped black borders (fixborder)</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="correct-gradient" checked />
+              <span>Illumination gradient correction</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Microscope Enhancements -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Microscope Enhancements</h2>
+          </div>
+          <div class="checkbox-stack">
+            <label class="checkbox-label">
+              <input type="checkbox" id="vignette-correction" />
+              <span>Radial vignette correction (pre-stitch)</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="bg-white-balance" />
+              <span>Background white balance</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="defringe" />
+              <span>Defringe (chromatic aberration)</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="local-contrast" />
+              <span>Local contrast (CLAHE)</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="denoise" />
+              <span>Denoise (bilateral filter)</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Config actions -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Configuration (stitch.ini)</h2>
+          </div>
+          <div class="grid-2">
+            <button class="btn btn-small" id="btn-load-ini">Load INI…</button>
+            <button class="btn btn-small" id="btn-save-ini">Save INI</button>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Main area -->
+      <main class="main-area">
+        <section class="preview-card">
+          <div class="preview-toolbar">
+            <div class="output-tabs" id="output-tabs">
+              <button class="tab active" data-mode="input">Input</button>
+            </div>
+            <div class="viewer-controls">
+              <span class="viewer-info" id="viewer-info"></span>
+              <button class="btn btn-small" id="btn-zoom-out" title="Zoom out">−</button>
+              <button class="btn btn-small" id="btn-zoom-fit" title="Fit to window">Fit</button>
+              <button class="btn btn-small" id="btn-zoom-100" title="100%">1:1</button>
+              <button class="btn btn-small" id="btn-zoom-in" title="Zoom in">+</button>
+              <button class="btn btn-small" id="btn-copy-file" title="Copy file to clipboard">Copy</button>
+              <button class="btn btn-small" id="btn-open-external" title="Open with default viewer">Open</button>
+            </div>
+          </div>
+
+          <div class="input-nav" id="input-nav" hidden>
+            <button class="btn btn-small" id="btn-prev-input">◀</button>
+            <input type="range" id="input-slider" min="0" max="0" value="0" />
+            <button class="btn btn-small" id="btn-next-input">▶</button>
+            <span class="input-nav-label muted" id="input-nav-label"></span>
+          </div>
+
+          <div class="viewer" id="viewer">
+            <img class="viewer-img" id="viewer-img" alt="Preview" hidden />
+            <div class="viewer-empty" id="viewer-empty">Select an input folder or run stitch to preview images.</div>
+          </div>
+        </section>
+
+        <section class="console-card">
+          <div class="cmd-bar">
+            <span class="cmd-prefix">&gt;</span>
+            <span class="cmd-text" id="cmd-text">stitch.exe (reads stitch.ini from its folder)</span>
+            <button class="btn btn-small" id="btn-clear-log">Clear</button>
+          </div>
+          <div class="log-header">
+            <span>Output Log</span>
+            <span id="log-count">0 lines</span>
+          </div>
+          <pre class="log-output" id="log-output"></pre>
+        </section>
+      </main>
+    </div>
+
+    <div class="drop-overlay" id="drop-overlay" hidden>
+      <div class="drop-overlay-card">
+        <strong>Drop folder or image</strong>
+        <span>Sets the input directory</span>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
