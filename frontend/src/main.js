@@ -311,7 +311,7 @@ async function init() {
   }
 
   await refreshInputs();
-  await refreshOutputs(false);
+  await refreshOutputs(state.inputFiles.length === 0);
 
   // Events from Go backend
   EventsOn('stitch:log', (line) => appendLog(line));
